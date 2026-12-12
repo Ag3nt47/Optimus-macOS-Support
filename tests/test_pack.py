@@ -67,7 +67,7 @@ def test_cleanup_is_scan_first_and_stays_in_home() -> None:
     text = (ROOT / "scripts/optimus-mac-cleanup.sh").read_text(encoding="utf-8")
     assert "CLEAN=0" in text and 'if [ "$CLEAN" -eq 1 ]' in text
     for line in filter(None, text.split("TARGETS=$(cat <<EOF", 1)[1].split("\nEOF", 1)[0].splitlines()):
-        ident, _label, path, age, _procs = line.split("|")
+        ident, _label, path, age, _procs, _pattern = line.split("|")
         assert path.startswith(("$C", "$L", "$AS", "$DEV", "$HOME/")), ident
         assert age.isdigit(), ident
     # Every removal goes through purge()/inside_home() or the opt-in extras.

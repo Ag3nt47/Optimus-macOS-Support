@@ -19,7 +19,7 @@ two platforms differ.
 | `optimus-storage-health.sh` | Drive optimization (TRIM/defrag) | No (TRIM, SMART, APFS free space) |
 | `optimus-dns-and-network-reset.sh` | `ipconfig /flushdns`, `netsh winsock reset` | No (prints the admin command) |
 | `optimus-compat.sh` | (macOS only) | No (download, macOS coverage, tools) |
-| `optimus-mac-cleanup.sh` | Cleaner (CCleaner-style) | Scan by default; `--clean` removes caches, logs, build data in your home |
+| `optimus-mac-cleanup.sh` | Cleaner (CCleaner-style) | Scan by default; `--clean` removes caches, logs, build data in your home; extras move old installers to the Bin |
 | `optimus-large-files.sh` | Storage analyzer | No (largest folders/files, old installers, iOS backups) |
 | `optimus-app-leftovers.sh` | Uninstaller leftovers | Lists; `--trash ID` moves a removed app's files to the Bin |
 | `optimus-system-health.sh` | Performance / health checks | No (memory, swap, CPU, battery, heat, Time Machine, Spotlight) |
@@ -40,7 +40,7 @@ Each time Optimus starts on a Mac it:
    ten runs, with `latest` pointing at the newest) and writes `summary.json`,
    which Optimus reads.
 
-The Optimus window then shows **✓ macOS support package 1.1.0 installed** in
+The Optimus window then shows **✓ macOS support package 1.2.0 installed** in
 its bottom-right corner, with the result under it (for example *Mac checks: 2
 warnings · 3.4 GB can be cleaned*). The border turns amber when a check found
 something. Optimus also posts one notification when the checks finish.
@@ -71,18 +71,41 @@ sh optimus-autorun.sh --status                   # latest summary and schedule
 
 `optimus-mac-cleanup.sh` scans first and changes nothing until `--clean`:
 
-- app caches older than 3 days and app logs older than 7 days
+- app caches older than 3 days, app logs older than 7 days, crash-reporter
+  data older than 30 days
 - Safari, Chrome, Edge, Brave, Firefox, Arc, Opera and Vivaldi caches
-- Slack, Discord, VS Code and Spotify caches
-- Xcode DerivedData, previews, device logs, old device-support files,
-  simulator caches and simulators for removed Xcode versions
-- npm, Yarn, pnpm, CocoaPods, Gradle, Cargo, Go, pip and Composer caches
-- Homebrew old versions (`brew cleanup --prune=30`) and saved iPhone/iPad
-  updates (`.ipsw`)
-- with `--privacy`: recent-document lists and Quick Look thumbnails
-- with `--empty-trash`: your Bin
+- Slack, Discord, Teams (classic), Notion, Obsidian, Postman, Claude, VS Code,
+  Cursor, Spotify and Steam caches
+- Adobe media caches (Premiere Pro, After Effects, Media Encoder, Audition),
+  often tens of gigabytes
+- Xcode DerivedData, Xcode cache, documentation cache, previews, device logs,
+  Products, device-support files older than 90 days, simulator caches and
+  simulators for removed Xcode versions
+- Swift Package Manager, Carthage, CocoaPods, JetBrains IDE and Android SDK
+  caches
+- npm, Yarn, pnpm, Bun, Deno, Gradle, Cargo, Go, pip, uv, Poetry and Composer
+  caches
+- Homebrew old versions (`brew cleanup --prune=30`), unused Conda packages
+  (`conda clean --all`), saved iPhone/iPad updates (`.ipsw`) and old iOS app
+  downloads (`.ipa`)
 
-A location is skipped while its app is open. Nothing outside your home folder,
+Extras, each only when you add its option:
+
+| Option | What it does |
+| --- | --- |
+| `--old-installers` | Moves "Install macOS …" apps (12 GB+ each) in /Applications to the Bin |
+| `--old-downloads` | Moves `.dmg`, `.pkg`, `.iso`, `.xip` files in Downloads untouched for 90 days to the Bin |
+| `--privacy` | Clears recent-document lists and Quick Look thumbnails |
+| `--font-cache` | Resets your user font cache (fixes garbled fonts; rebuilt at next sign-in) |
+| `--empty-trash` | Empties your Bin |
+| `--all-extras` | All of the above except `--empty-trash` |
+
+Items moved to the Bin go through Finder, so **Put Back** restores them. The
+scan also lists damaged preference files (`.plist` files that no longer
+parse), which make apps forget settings or fail to open; it never removes them.
+
+A location is skipped while its app is open (versioned apps such as
+"Adobe Premiere Pro 2025" are recognized too). Nothing outside your home folder,
 no documents, photos, mail, passwords, bookmarks, cookies, history or app
 settings are touched, and nothing asks for administrator rights. Symbolic
 links are never followed, and the generic cache sweep leaves Apple's own
@@ -92,7 +115,8 @@ links are never followed, and the generic cache sweep leaves Apple's own
 sh optimus-mac-cleanup.sh                  # scan: sizes per location, nothing changed
 sh optimus-mac-cleanup.sh --json           # the same scan for Optimus
 sh optimus-mac-cleanup.sh --clean          # remove what the scan listed
-sh optimus-mac-cleanup.sh --clean --privacy --empty-trash
+sh optimus-mac-cleanup.sh --clean --all-extras  # plus installers, downloads, privacy, fonts
+sh optimus-mac-cleanup.sh --clean --empty-trash
 ```
 
 ## Other Mac tools
@@ -159,6 +183,13 @@ Scripts are linted with `shellcheck -s sh` and must stay POSIX `sh` using
 only tools a default macOS install has.
 
 ## Changes
+
+**1.2.0**: Deep clean adds Xcode cache and documentation cache, Swift Package
+Manager, Carthage, JetBrains, Android, Bun, Deno, uv, Poetry and Cargo source
+caches; Teams, Notion, Obsidian, Postman, Claude, Cursor, Steam and Adobe media
+caches; old `.ipa` downloads and crash-reporter data; `conda clean`; and the
+`--old-installers`, `--old-downloads`, `--font-cache` and `--all-extras`
+options. The scan reports damaged preference files.
 
 **1.1.0**: Optimus installs the package and runs `optimus-autorun.sh` after
 every launch, with a bottom-right status notice. New tools:
