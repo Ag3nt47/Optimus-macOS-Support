@@ -23,12 +23,16 @@
 | WinGet / Chocolatey | Homebrew, optional Mac App Store provider (in Optimus) | `continue-optimus-updates.sh` |
 | Startup entries, services, scheduled tasks | launchd agents and daemons | `optimus-startup-review.sh` |
 | SSD TRIM / HDD defragmentation | TRIM is automatic on Apple SSDs; APFS needs no defrag | `optimus-storage-health.sh` |
-| Restore points | Time Machine local snapshots | — (create them in Time Machine) |
+| Restore points | Time Machine local snapshots | `optimus-system-health.sh` checks Time Machine is set up |
 | Office / Edge / consumer-app removal, privacy switches | Apps are removed by moving them to the Bin; privacy is per-app in System Settings | — |
 | Registry repair | No registry | — |
 | `ipconfig /flushdns`, `netsh winsock reset` | `dscacheutil` + `mDNSResponder` (admin) | `optimus-dns-and-network-reset.sh` prints the command |
 | Windows media upgrade | macOS installers come from Software Update / App Store | — |
-| OneDrive duplicate review | Not available on macOS in Optimus | — |
+| OneDrive duplicate review | Not available on macOS in Optimus | `optimus-duplicates.sh` finds identical files anywhere in your folders |
+| Temporary/cache cleanup | Optimus cleaner plus Mac-only caches | `optimus-mac-cleanup.sh` (browsers, chat apps, developer tools, Homebrew) |
+| Programs and Features uninstall | Drag the app to the Bin; support files stay in ~/Library | `optimus-app-leftovers.sh` finds and bins them |
+| Task Manager / Resource Monitor review | Activity Monitor | `optimus-system-health.sh` (memory pressure, swap, CPU, heat, battery) |
+| Storage Sense / disk usage | Storage settings | `optimus-large-files.sh` |
 
 ## Things that behave differently
 

@@ -52,3 +52,68 @@ new_report_dir() {
     chmod 700 "$dir"
     printf '%s\n' "$dir"
 }
+
+# ── Helpers shared by the 1.1 cleanup and health tools ─────────────────────
+
+SUPPORT_HOME="$HOME/Library/Application Support/Optimus/macos-support"
+
+# kib_of PATH -> size in KiB (0 when missing or unreadable). Never follows links.
+kib_of() {
+    if [ -e "$1" ] && [ ! -L "$1" ]; then
+        du -skx -- "$1" 2>/dev/null | awk '{s += $1} END {printf "%d", s}'
+    else
+        printf '0'
+    fi
+}
+
+# human KIB -> "12.3 GB" style text (decimal units, like Finder).
+human() {
+    awk -v k="${1:-0}" 'BEGIN {
+        b = k * 1024
+        if (b >= 1e12) printf "%.1f TB", b / 1e12
+        else if (b >= 1e9) printf "%.1f GB", b / 1e9
+        else if (b >= 1e6) printf "%.1f MB", b / 1e6
+        else if (b >= 1e3) printf "%.0f KB", b / 1e3
+        else printf "%d B", b }'
+}
+
+# inside_home PATH -> success only for a real (non-link) path strictly inside
+# the user's home folder. Every destructive helper checks this first.
+inside_home() {
+    case "$1" in
+        "$HOME"/?*) ;;
+        *) return 1 ;;
+    esac
+    case "$1" in *'/../'*|*'/..'|*'/./'*) return 1 ;; esac
+    [ ! -L "$1" ]
+}
+
+# app_running NAME... -> success when any process with that exact name runs.
+app_running() {
+    for name in "$@"; do
+        [ -n "$name" ] || continue
+        if pgrep -xq -- "$name" 2>/dev/null; then
+            return 0
+        fi
+    done
+    return 1
+}
+
+# json_escape TEXT -> TEXT escaped for a JSON string body.
+json_escape() {
+    printf '%s' "$1" | awk 'BEGIN { ORS = "" } {
+        gsub(/\\/, "\\\\"); gsub(/"/, "\\\""); gsub(/\t/, "\\t"); gsub(/\r/, "")
+        if (NR > 1) printf "\\n"
+        print }'
+}
+
+# notify TITLE MESSAGE -> a Notification Center banner, when one can be shown.
+notify() {
+    [ -x /usr/bin/osascript ] || return 0
+    [ -z "${SSH_CONNECTION:-}" ] || return 0
+    /usr/bin/osascript - "$1" "$2" >/dev/null 2>&1 <<'APPLESCRIPT' || true
+on run argv
+    display notification (item 2 of argv) with title (item 1 of argv) subtitle "macOS support package"
+end run
+APPLESCRIPT
+}

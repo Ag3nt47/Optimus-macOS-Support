@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 INSTALL_DIRS = ("scripts", "docs")
 INSTALL_FILES = ("README.md", "LICENSE")
 SAFE_PATH = re.compile(r"(?:(?:scripts|docs)/[A-Za-z0-9][A-Za-z0-9._-]{0,120}|README\.md|LICENSE)")

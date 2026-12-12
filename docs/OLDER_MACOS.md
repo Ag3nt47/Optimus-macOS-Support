@@ -19,6 +19,10 @@ Run `scripts/optimus-compat.sh` to see where a Mac stands.
 | DNS cache flush | `dscacheutil` + `killall -HUP mDNSResponder` | `discoveryutil` on 10.10 |
 | Settings app name | System Settings (13+) | System Preferences |
 | Local snapshots | `tmutil` (10.13+, APFS) | not available |
+| Scheduled checks | `launchctl bootstrap gui/UID` (10.10+) | `launchctl load -w` |
+| Battery maximum capacity | `system_profiler SPPowerDataType` (newer macOS) | cycle count and condition only |
+| Mac App Store-sandboxed caches | skipped (in app containers macOS protects) | skipped |
+| Bin, iOS backups | need Full Disk Access for the app running the script | readable without it before 10.14 |
 
 Scripts use only tools in a default macOS install and POSIX `sh`, so they run
 under the bash 3.2 that every macOS ships.
