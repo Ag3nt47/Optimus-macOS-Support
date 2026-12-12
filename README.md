@@ -1,8 +1,8 @@
 # Optimus macOS Support Package
 
-An **optional** add-on for [Optimus](https://github.com/Ag3nt47/Optimus) on
-macOS. Optimus's `Get-Optimus-macOS-Support.command` asks before downloading
-anything; Optimus works without it.
+An add-on for [Optimus](https://github.com/Ag3nt47/Optimus) on macOS. Optimus
+installs it automatically on a Mac (pinned and SHA-256 verified) and runs its
+read-only checks after each launch; Optimus still works without it.
 
 It adds Mac counterparts of the Windows-only Optimus scripts, Mac reviews for
 features that are Windows-only inside the app, and documentation of how the
@@ -68,8 +68,9 @@ every macOS ships, and choose commands by macOS version.
 
 ## Install
 
-From the Optimus folder, open **Get-Optimus-macOS-Support.command** and choose
-**Download**. It fetches each file from this repository at one commit pinned
+Optimus installs and updates the package itself when it starts on a Mac. To
+install it by hand, open **Get-Optimus-macOS-Support.command** in the Optimus
+folder and choose **Download**. It fetches each file from this repository at one commit pinned
 inside that command and refuses any byte that differs from its SHA-256. Files
 go to `~/Library/Application Support/Optimus/macos-support/current/`.
 
