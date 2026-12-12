@@ -28,18 +28,43 @@ two platforms differ.
 
 ## What runs automatically
 
-Once installed, Optimus runs `optimus-autorun.sh` in the background each time
-it starts on a Mac. It runs every read-only check above, saves the reports in
-`~/Library/Application Support/Optimus/macos-support/reports/` (the newest ten
-runs), writes `summary.json` for Optimus, and posts one Notification Center
-banner. The Optimus window shows **macOS support package installed** in its
-bottom-right corner with the result. Cleaning happens only when you choose
-**Mac deep clean** in Optimus or run `optimus-mac-cleanup.sh --clean`.
+Each time Optimus starts on a Mac it:
+
+1. installs this package, or updates it when Optimus pins a newer revision;
+2. re-checks every installed file against the verified `manifest.txt`, and
+   refuses to run anything that changed after installation;
+3. runs `optimus-autorun.sh` in the background. That runs every read-only check
+   above (the duplicate finder only with `--full`), with a time limit per check;
+4. saves the reports in
+   `~/Library/Application Support/Optimus/macos-support/reports/` (the newest
+   ten runs, with `latest` pointing at the newest) and writes `summary.json`,
+   which Optimus reads.
+
+The Optimus window then shows **✓ macOS support package 1.1.0 installed** in
+its bottom-right corner, with the result under it (for example *Mac checks: 2
+warnings · 3.4 GB can be cleaned*). The border turns amber when a check found
+something. Optimus also posts one notification when the checks finish.
+Click the notice for its menu:
+
+| Menu item | What it does |
+| --- | --- |
+| Open latest Mac reports | Opens the newest report folder in Finder |
+| Run Mac checks now | Runs `optimus-autorun.sh` again |
+| Mac deep clean… | Shows the cleanup scan, asks, then runs `optimus-mac-cleanup.sh --clean` |
+| Run Mac checks automatically when Optimus starts | On by default; turn it off to stop step 1–3 |
+| Also run checks weekly when Optimus is closed | Installs or removes the per-user LaunchAgent |
+
+Cleaning happens only when you choose **Mac deep clean** or run
+`optimus-mac-cleanup.sh --clean` yourself. Runs started by the schedule or
+by hand post a Notification Center banner themselves.
 
 ```sh
-sh optimus-autorun.sh                          # run all checks now
-sh optimus-autorun.sh --install-schedule weekly  # also run weekly without Optimus
-sh optimus-autorun.sh --status
+sh optimus-autorun.sh                            # run all checks now
+sh optimus-autorun.sh --full                     # include the duplicate finder
+sh optimus-autorun.sh --clean                    # checks, then the deep clean
+sh optimus-autorun.sh --install-schedule weekly  # or daily; runs without Optimus
+sh optimus-autorun.sh --remove-schedule
+sh optimus-autorun.sh --status                   # latest summary and schedule
 ```
 
 ## Mac deep clean
@@ -59,7 +84,37 @@ sh optimus-autorun.sh --status
 
 A location is skipped while its app is open. Nothing outside your home folder,
 no documents, photos, mail, passwords, bookmarks, cookies, history or app
-settings are touched, and nothing asks for administrator rights.
+settings are touched, and nothing asks for administrator rights. Symbolic
+links are never followed, and the generic cache sweep leaves Apple's own
+`com.apple.*` caches alone.
+
+```sh
+sh optimus-mac-cleanup.sh                  # scan: sizes per location, nothing changed
+sh optimus-mac-cleanup.sh --json           # the same scan for Optimus
+sh optimus-mac-cleanup.sh --clean          # remove what the scan listed
+sh optimus-mac-cleanup.sh --clean --privacy --empty-trash
+```
+
+## Other Mac tools
+
+```sh
+sh optimus-large-files.sh --top 25 --min-mib 250   # where the space went
+sh optimus-app-leftovers.sh                        # files of apps you removed
+sh optimus-app-leftovers.sh --app /Applications/Foo.app   # everything Foo keeps in ~/Library
+sh optimus-app-leftovers.sh --trash com.example.foo       # move those leftovers to the Bin
+sh optimus-system-health.sh --updates               # health check plus pending Apple updates
+sh optimus-duplicates.sh --path ~/Downloads --min-mib 5
+```
+
+`--trash` refuses Apple and Optimus identifiers, and any identifier that
+still belongs to an installed app. Items go to the Bin, so it can be undone.
+
+Your Bin and iPhone/iPad backups are protected by macOS. The tools report them
+only when the app running the script (Terminal or Optimus) has Full Disk
+Access in System Settings > Privacy & Security; otherwise they say so and skip
+them.
+
+## Safety
 
 Nothing here requests administrator rights, disables a macOS protection, or
 sends data anywhere. Only the cleanup and leftover tools change files, and only
@@ -94,8 +149,25 @@ python3 tools/build_manifest.py          # after any change
 python3 -m pytest tests
 ```
 
-Then update the commit, `MANIFEST_SHA256` and `MANIFEST_SIZE` pinned in
-Optimus's `Get-Optimus-macOS-Support.command`. Until then Optimus keeps
-installing the previous reviewed revision.
+Then commit, push, and update the commit, `MANIFEST_SHA256` and
+`MANIFEST_SIZE` pinned in Optimus's `Get-Optimus-macOS-Support.command` (the
+values `build_manifest.py` prints). Until then Optimus keeps installing the
+previous reviewed revision. The pinned commit must stay reachable on GitHub:
+merge without squashing or rebasing, or re-pin to the merged commit.
+
+Scripts are linted with `shellcheck -s sh` and must stay POSIX `sh` using
+only tools a default macOS install has.
+
+## Changes
+
+**1.1.0**: Optimus installs the package and runs `optimus-autorun.sh` after
+every launch, with a bottom-right status notice. New tools:
+`optimus-mac-cleanup.sh` (deep clean), `optimus-large-files.sh`,
+`optimus-app-leftovers.sh`, `optimus-system-health.sh`,
+`optimus-duplicates.sh`, `optimus-autorun.sh` (reports, `summary.json`,
+optional weekly schedule).
+
+**1.0.0**: Mac counterparts of the Windows-only Optimus scripts and the
+security, startup, storage, network and compatibility reviews.
 
 MIT licensed; see [LICENSE](LICENSE).
