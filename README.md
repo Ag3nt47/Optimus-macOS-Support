@@ -15,6 +15,7 @@ two platforms differ.
 | `continue-optimus-updates.sh` | `Continue-OptimusUpdates.ps1/.bat` | Runs only updates you already approved |
 | `check-optimus-drive-space.sh` | `Check-OptimusDriveBuffers.ps1` | No |
 | `optimus-security-review.sh` | Defender quick-scan review | No (XProtect, Gatekeeper, SIP, FileVault, firewall) |
+| `optimus-malware-scan.sh` | Defender quick scan | No (reports only: launch agents/daemons, app signatures, ClamAV file scan when installed) |
 | `optimus-startup-review.sh` | Startup entries and services | No (launchd agents/daemons, missing programs) |
 | `optimus-storage-health.sh` | Drive optimization (TRIM/defrag) | No (TRIM, SMART, APFS free space) |
 | `optimus-dns-and-network-reset.sh` | `ipconfig /flushdns`, `netsh winsock reset` | No (prints the admin command) |
@@ -40,7 +41,7 @@ Each time Optimus starts on a Mac it:
    ten runs, with `latest` pointing at the newest) and writes `summary.json`,
    which Optimus reads.
 
-The Optimus window then shows **✓ macOS support package 1.2.0 installed** in
+The Optimus window then shows **✓ macOS support package 1.3.0 installed** in
 its bottom-right corner, with the result under it (for example *Mac checks: 2
 warnings · 3.4 GB can be cleaned*). The border turns amber when a check found
 something. Optimus also posts one notification when the checks finish.
@@ -183,6 +184,17 @@ Scripts are linted with `shellcheck -s sh` and must stay POSIX `sh` using
 only tools a default macOS install has.
 
 ## Changes
+
+**1.3.0**: New `optimus-malware-scan.sh`, a real virus, malware and spyware
+scan for the Mac. It checks XProtect, Gatekeeper and System Integrity
+Protection; flags launch agents and daemons that start programs or scripts
+from temporary, shared, Downloads, cache or hidden folders, or unsigned
+programs; asks Gatekeeper to assess every app in Applications and Downloads;
+and, when ClamAV is installed (`brew install clamav`), scans Downloads,
+Desktop, shared and temporary folders (`--full` adds Documents, Applications
+and Application Support). It only reports; nothing is deleted. Optimus runs it
+during each cleanup when *Scan for viruses, malware and spyware* is on, and the
+automatic checks run its quick part (`--no-clamav`).
 
 **1.2.0**: Deep clean adds Xcode cache and documentation cache, Swift Package
 Manager, Carthage, JetBrains, Android, Bun, Deno, uv, Poetry and Cargo source

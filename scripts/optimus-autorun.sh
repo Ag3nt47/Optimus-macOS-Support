@@ -133,6 +133,7 @@ trap 'exit 143' HUP TERM
 STARTED=$(date +%s)
 CHECKS="compat|optimus-compat.sh|
 security|optimus-security-review.sh|
+malware|optimus-malware-scan.sh|--no-clamav
 health|optimus-system-health.sh|
 storage|optimus-storage-health.sh|
 space|check-optimus-drive-space.sh|
